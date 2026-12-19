@@ -1,4 +1,11 @@
-"""What happens when an article is approved: emails and the API log."""
+"""Actions that run when an editor approves an article.
+
+These functions are called by the approval signal in :mod:`news.signals`:
+
+* :func:`email_subscribers` emails the article to subscribed readers.
+* :func:`post_approved_article` sends it to the app's own
+  ``/api/approved/`` endpoint, simulating sharing it with another service.
+"""
 import logging
 
 import requests
@@ -13,7 +20,16 @@ logger = logging.getLogger(__name__)
 
 
 def get_subscriber_emails(article):
-    """Emails of readers subscribed to the article's journalist/publisher."""
+    """Find the readers who should be emailed about an article.
+
+    A reader qualifies if they subscribe to the article's journalist, or
+    to its publisher (when it has one).
+
+    :param article: The approved article.
+    :type article: news.models.Article
+    :returns: Sorted list of unique email addresses.
+    :rtype: list[str]
+    """
     subscription = Q(subscribed_journalists=article.author)
     if article.publisher_id:
         subscription |= Q(subscribed_publishers=article.publisher)
@@ -22,10 +38,15 @@ def get_subscriber_emails(article):
 
 
 def email_subscribers(article):
-    """Email the approved article to its subscribers.
+    """Email the approved article to each of its subscribers.
 
-    Returns the number of people emailed. Email errors are logged instead
-    of crashing the approval.
+    Each reader gets their own email, so addresses are never shared.
+    Email errors are logged instead of crashing the approval.
+
+    :param article: The approved article.
+    :type article: news.models.Article
+    :returns: The number of readers emailed (0 if none or on error).
+    :rtype: int
     """
     recipients = get_subscriber_emails(article)
     if not recipients:
@@ -44,10 +65,16 @@ def email_subscribers(article):
 
 
 def post_approved_article(article):
-    """Send the approved article to our own API endpoint /api/approved/.
+    """POST the approved article to the app's own ``/api/approved/``.
 
-    This simulates sharing the article with an external service. Returns
-    True if the API accepted it. Network errors are logged, not raised.
+    This simulates sharing the article with an external service. The
+    request includes the ``X-Internal-Token`` header so only the app itself
+    can write to the approval log.
+
+    :param article: The approved article.
+    :type article: news.models.Article
+    :returns: ``True`` if the API accepted the article, otherwise ``False``.
+    :rtype: bool
     """
     url = settings.API_BASE_URL.rstrip("/") + "/api/approved/"
     payload = {
