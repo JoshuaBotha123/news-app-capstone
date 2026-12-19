@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}The Daily Byte{% endblock title %}</title>
+  <link rel="stylesheet" href="{% static 'news/styles.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'home' %}">The Daily Byte</a>
+    <nav>
+      <a href="{% url 'home' %}">Articles</a>
+      <a href="{% url 'publisher_list' %}">Publishers</a>
+      <a href="{% url 'newsletter_list' %}">Newsletters</a>
+      {% if is_reader %}<a href="{% url 'my_feed' %}">My feed</a>{% endif %}
+      {% if is_journalist %}<a href="{% url 'my_work' %}">My work</a>{% endif %}
+      {% if is_editor %}<a href="{% url 'review_queue' %}">Review queue</a>{% endif %}
+      {% if user.is_authenticated %}
+        <span class="who">{{ user.username }} &middot; {{ user.get_role_display }}</span>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="link-button">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Log in</a>
+        <a href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main>
+    {% for message in messages %}
+      <div class="message {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock content %}
+  </main>
+
+  <footer>The Daily Byte &middot; Django news application</footer>
+</body>
+</html>

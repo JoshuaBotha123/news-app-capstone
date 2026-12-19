@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}My feed{% endblock title %}
+{% block content %}
+  <h1>My feed</h1>
+  <div class="panel">
+    <p><strong>Publishers you follow:</strong>
+      {% for p in publishers %}<a href="{% url 'publisher_detail' pk=p.pk %}">{{ p.name }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}</p>
+    <p><strong>Journalists you follow:</strong>
+      {% for j in journalists %}<a href="{% url 'journalist_detail' pk=j.pk %}">{{ j.username }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none yet{% endfor %}</p>
+    <a href="{% url 'publisher_list' %}">Find publishers to follow</a>
+  </div>
+  <div class="grid">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p>Subscribe to a publisher or journalist to see their articles here.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

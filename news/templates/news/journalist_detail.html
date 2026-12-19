@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{{ journalist.username }}{% endblock title %}
+{% block content %}
+  <div class="panel">
+    <h1>{{ journalist.get_full_name|default:journalist.username }}</h1>
+    <p class="muted">Journalist{% if journalist.journalist_for.exists %} for {% for p in journalist.journalist_for.all %}{{ p.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+    {% include 'news/_subscribe_button.html' with kind='journalist' pk=journalist.pk %}
+  </div>
+  <h2>Articles</h2>
+  <div class="grid">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p>No approved articles yet.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

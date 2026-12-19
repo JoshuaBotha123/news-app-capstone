@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ article.title }}{% endblock title %}
+{% block content %}
+  <article class="panel reading">
+    <p class="kicker">
+      {% if article.publisher %}
+        <a href="{% url 'publisher_detail' pk=article.publisher.pk %}">{{ article.publisher.name }}</a>
+      {% else %}Independent{% endif %}
+      {% if article.approved %}
+        <span class="badge approved">Approved{% if article.approved_by %} by {{ article.approved_by.username }}{% endif %}</span>
+      {% else %}
+        <span class="badge pending">Pending approval</span>
+      {% endif %}
+    </p>
+    <h1>{{ article.title }}</h1>
+    <p class="muted">
+      By <a href="{% url 'journalist_detail' pk=article.author.pk %}">{{ article.author.get_full_name|default:article.author.username }}</a>
+      &middot; {{ article.created_at|date:"j M Y, H:i" }}
+    </p>
+    <div class="content">{{ article.content|linebreaks }}</div>
+
+    <div class="actions">
+      {% if is_editor and not article.approved %}
+        <form method="post" action="{% url 'article_approve' pk=article.pk %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="button success">Approve</button>
+        </form>
+      {% endif %}
+      {% if is_editor or article.author == user %}
+        <a class="button" href="{% url 'article_edit' pk=article.pk %}">Edit</a>
+        <a class="button danger" href="{% url 'article_delete' pk=article.pk %}">Delete</a>
+      {% endif %}
+    </div>
+  </article>
+{% endblock content %}

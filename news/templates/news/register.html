@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock title %}
+{% block content %}
+  <div class="panel narrow">
+    <h1>Create an account</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="button">Register</button>
+    </form>
+    <p class="muted">Editors are appointed by the site administrator.</p>
+  </div>
+{% endblock content %}

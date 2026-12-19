@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ publisher.name }}{% endblock title %}
+{% block content %}
+  <div class="panel">
+    <h1>{{ publisher.name }}</h1>
+    <p>{{ publisher.description|linebreaksbr }}</p>
+    <p class="muted">
+      Editors: {% for editor in publisher.editors.all %}{{ editor.username }}{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}
+      &middot;
+      Journalists: {% for journalist in publisher.journalists.all %}<a href="{% url 'journalist_detail' pk=journalist.pk %}">{{ journalist.username }}</a>{% if not forloop.last %}, {% endif %}{% empty %}none{% endfor %}
+    </p>
+    {% include 'news/_subscribe_button.html' with kind='publisher' pk=publisher.pk %}
+  </div>
+  <h2>Articles</h2>
+  <div class="grid">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p>No approved articles yet.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

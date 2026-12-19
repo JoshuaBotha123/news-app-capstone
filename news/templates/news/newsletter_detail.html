@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ newsletter.title }}{% endblock title %}
+{% block content %}
+  <div class="panel">
+    <h1>{{ newsletter.title }}</h1>
+    <p>{{ newsletter.description|linebreaksbr }}</p>
+    <p class="muted">Curated by {{ newsletter.author.username }} &middot; {{ newsletter.created_at|date:"j M Y" }}</p>
+    {% if is_editor or newsletter.author == user %}
+      <a class="button" href="{% url 'newsletter_edit' pk=newsletter.pk %}">Edit</a>
+      <a class="button danger" href="{% url 'newsletter_delete' pk=newsletter.pk %}">Delete</a>
+    {% endif %}
+  </div>
+  <h2>In this newsletter</h2>
+  <div class="grid">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p>No articles in this newsletter yet.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

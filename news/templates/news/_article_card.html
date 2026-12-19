@@ -1,0 +1,14 @@
+<article class="card">
+  <p class="kicker">
+    {% if article.publisher %}
+      <a href="{% url 'publisher_detail' pk=article.publisher.pk %}">{{ article.publisher.name }}</a>
+    {% else %}Independent{% endif %}
+    {% if not article.approved %}<span class="badge pending">Pending approval</span>{% endif %}
+  </p>
+  <h3><a href="{% url 'article_detail' pk=article.pk %}">{{ article.title }}</a></h3>
+  <p>{{ article.content|truncatewords:28 }}</p>
+  <p class="muted">
+    By <a href="{% url 'journalist_detail' pk=article.author.pk %}">{{ article.author.get_full_name|default:article.author.username }}</a>
+    &middot; {{ article.created_at|date:"j M Y" }}
+  </p>
+</article>

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}My work{% endblock title %}
+{% block content %}
+  <h1>My work</h1>
+  <a class="button" href="{% url 'article_create' %}">+ Write article</a>
+  <a class="button secondary" href="{% url 'newsletter_create' %}">+ New newsletter</a>
+
+  <h2>My articles</h2>
+  <table>
+    <tr><th>Title</th><th>Publisher</th><th>Status</th><th></th></tr>
+    {% for article in articles %}
+      <tr>
+        <td><a href="{% url 'article_detail' pk=article.pk %}">{{ article.title }}</a></td>
+        <td>{{ article.source }}</td>
+        <td>{% if article.approved %}<span class="badge approved">Approved</span>{% else %}<span class="badge pending">Pending</span>{% endif %}</td>
+        <td><a href="{% url 'article_edit' pk=article.pk %}">Edit</a> | <a href="{% url 'article_delete' pk=article.pk %}">Delete</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4">You haven't written any articles yet.</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>My newsletters</h2>
+  <table>
+    <tr><th>Title</th><th>Articles</th><th></th></tr>
+    {% for newsletter in newsletters %}
+      <tr>
+        <td><a href="{% url 'newsletter_detail' pk=newsletter.pk %}">{{ newsletter.title }}</a></td>
+        <td>{{ newsletter.articles.count }}</td>
+        <td><a href="{% url 'newsletter_edit' pk=newsletter.pk %}">Edit</a> | <a href="{% url 'newsletter_delete' pk=newsletter.pk %}">Delete</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="3">No newsletters yet.</td></tr>
+    {% endfor %}
+  </table>
+{% endblock content %}

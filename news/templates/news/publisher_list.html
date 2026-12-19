@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Publishers{% endblock title %}
+{% block content %}
+  <h1>Publishers</h1>
+  <div class="grid">
+    {% for publisher in publishers %}
+      <div class="card">
+        <h3><a href="{% url 'publisher_detail' pk=publisher.pk %}">{{ publisher.name }}</a></h3>
+        <p>{{ publisher.description|truncatewords:25 }}</p>
+      </div>
+    {% empty %}
+      <p>No publishers yet.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

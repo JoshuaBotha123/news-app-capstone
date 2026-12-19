@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Review queue{% endblock title %}
+{% block content %}
+  <h1>Articles waiting for approval</h1>
+  <table>
+    <tr><th>Title</th><th>Author</th><th>Publisher</th><th>Submitted</th><th></th></tr>
+    {% for article in articles %}
+      <tr>
+        <td><a href="{% url 'article_detail' pk=article.pk %}">{{ article.title }}</a></td>
+        <td>{{ article.author.username }}</td>
+        <td>{{ article.source }}</td>
+        <td>{{ article.created_at|date:"j M Y H:i" }}</td>
+        <td>
+          <form method="post" action="{% url 'article_approve' pk=article.pk %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="button success small">Approve</button>
+          </form>
+          <a href="{% url 'article_edit' pk=article.pk %}">Edit</a> |
+          <a href="{% url 'article_delete' pk=article.pk %}">Delete</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">Nothing to review. 🎉</td></tr>
+    {% endfor %}
+  </table>
+{% endblock content %}

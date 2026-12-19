@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h1>Latest news</h1>
+  <form method="get" class="search">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search articles" aria-label="Search articles">
+    <button type="submit" class="button">Search</button>
+  </form>
+  <div class="grid">
+    {% for article in articles %}
+      {% include 'news/_article_card.html' %}
+    {% empty %}
+      <p>No articles found.</p>
+    {% endfor %}
+  </div>
+{% endblock content %}

@@ -1,0 +1,22 @@
+"""API routes. Included under /api/."""
+from django.urls import include, path
+from rest_framework.authtoken.views import obtain_auth_token
+from rest_framework.routers import DefaultRouter
+
+from . import api_views
+
+router = DefaultRouter()
+router.register("articles", api_views.ArticleViewSet, basename="article")
+router.register("newsletters", api_views.NewsletterViewSet,
+                basename="newsletter")
+router.register("publishers", api_views.PublisherViewSet,
+                basename="publisher")
+
+urlpatterns = [
+    # POST username + password, get back {"token": "..."}
+    path("token/", obtain_auth_token, name="api_token"),
+    path("me/", api_views.CurrentUserView.as_view(), name="api_me"),
+    path("approved/", api_views.ApprovedArticleView.as_view(),
+         name="api_approved"),
+    path("", include(router.urls)),
+]

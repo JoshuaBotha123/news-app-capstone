@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Not found{% endblock title %}
+{% block content %}
+  <div class="panel narrow">
+    <h1>Page not found</h1>
+    <p>That page doesn't exist, or the article hasn't been approved yet.</p>
+    <a class="button" href="{% url 'home' %}">Back to articles</a>
+  </div>
+{% endblock content %}

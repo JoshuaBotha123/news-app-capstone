@@ -1,0 +1,9 @@
+{% autoescape off %}A new article has just been published on The Daily Byte.
+
+{{ article.title }}
+By {{ article.author.get_full_name|default:article.author.username }}{% if article.publisher %} for {{ article.publisher.name }}{% else %} (independent){% endif %}
+
+{{ article.content }}
+
+You're receiving this because you subscribed to {% if article.publisher %}{{ article.publisher.name }} or {% endif %}{{ article.author.username }}.
+{% endautoescape %}
