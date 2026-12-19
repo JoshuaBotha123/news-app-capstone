@@ -1,8 +1,10 @@
 """Database models for the news application.
 
 Tables are normalised (third normal form):
-- each fact is stored once (e.g. a publisher's name lives only in Publisher),
-- many-to-many links (subscriptions, publisher staff, newsletter articles)
+
+* each fact is stored once (e.g. a publisher's name lives only in
+  :class:`Publisher`),
+* many-to-many links (subscriptions, publisher staff, newsletter articles)
   use their own join tables instead of repeated columns.
 """
 from django.contrib.auth.models import AbstractUser
@@ -12,6 +14,8 @@ from django.utils import timezone
 
 
 class Role(models.TextChoices):
+    """The three roles a user can have."""
+
     READER = "reader", "Reader"
     JOURNALIST = "journalist", "Journalist"
     EDITOR = "editor", "Editor"
@@ -152,7 +156,11 @@ class Article(models.Model):
         permissions = [("approve_article", "Can approve articles")]
 
     def clean(self):
-        """Journalists can only publish for publishers they work for."""
+        """Check that the author works for the chosen publisher.
+
+        :raises django.core.exceptions.ValidationError: If the author is
+            not one of the publisher's journalists.
+        """
         if (
             self.publisher_id
             and self.author_id
@@ -165,7 +173,15 @@ class Article(models.Model):
             )
 
     def approve(self, editor):
-        """Mark the article as approved by an editor and save it."""
+        """Mark the article as approved by an editor and save it.
+
+        Saving triggers the approval signal, which emails subscribers and
+        posts the article to ``/api/approved/``.
+
+        :param editor: The editor approving the article.
+        :type editor: news.models.User
+        :returns: None
+        """
         self.approved = True
         self.approved_by = editor
         self.approved_at = timezone.now()

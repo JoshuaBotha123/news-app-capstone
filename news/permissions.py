@@ -1,4 +1,9 @@
-"""API permissions based on the user's role group permissions."""
+"""Django REST Framework permission classes for the news API.
+
+They turn the role-group permissions from :mod:`news.roles` into API
+rules: readers can only read, journalists can create and manage their own
+work, and editors can manage and approve everything.
+"""
 from django.conf import settings
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
@@ -19,6 +24,13 @@ class ModelRolePermission(BasePermission):
     }
 
     def has_permission(self, request, view):
+        """Check the model permission for this HTTP method.
+
+        :param request: The incoming API request.
+        :param view: The API view, which must define ``perm_model``.
+        :returns: ``True`` if the user is logged in and has the permission.
+        :rtype: bool
+        """
         user = request.user
         if not (user and user.is_authenticated):
             return False
@@ -26,6 +38,14 @@ class ModelRolePermission(BasePermission):
         return user.has_perm(f"news.{action}_{view.perm_model}")
 
     def has_object_permission(self, request, view, obj):
+        """Allow changes only to editors or the item's own author.
+
+        :param request: The incoming API request.
+        :param view: The API view.
+        :param obj: The article or newsletter being accessed.
+        :returns: ``True`` if the user may perform the action on ``obj``.
+        :rtype: bool
+        """
         if request.method in SAFE_METHODS:
             return True
         if request.user.is_editor:

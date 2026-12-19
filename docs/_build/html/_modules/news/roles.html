@@ -1,0 +1,179 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>news.roles &mdash; The Daily Byte 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=8d563738"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            The Daily Byte
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../usage.html">User guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../modules.html">news</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">The Daily Byte</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">news.roles</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for news.roles</h1><div class="highlight"><pre>
+<span></span><span class="sd">"""Role groups and the permissions each group gets.</span>
+
+<span class="sd">Every user has one role (Reader, Journalist or Editor). Each role maps to</span>
+<span class="sd">a Django :class:`~django.contrib.auth.models.Group` that holds the model</span>
+<span class="sd">permissions for that role. Views and API endpoints then check those</span>
+<span class="sd">permissions with ``user.has_perm()``.</span>
+<span class="sd">"""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">django.contrib.auth.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Group</span><span class="p">,</span> <span class="n">Permission</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Role</span>
+
+<span class="n">GROUP_FOR_ROLE</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">Role</span><span class="o">.</span><span class="n">READER</span><span class="p">:</span> <span class="s2">"Readers"</span><span class="p">,</span>
+    <span class="n">Role</span><span class="o">.</span><span class="n">JOURNALIST</span><span class="p">:</span> <span class="s2">"Journalists"</span><span class="p">,</span>
+    <span class="n">Role</span><span class="o">.</span><span class="n">EDITOR</span><span class="p">:</span> <span class="s2">"Editors"</span><span class="p">,</span>
+<span class="p">}</span>
+
+<span class="n">ROLE_PERMISSIONS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="c1"># Readers can only view articles and newsletters.</span>
+    <span class="n">Role</span><span class="o">.</span><span class="n">READER</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s2">"view_article"</span><span class="p">,</span> <span class="s2">"view_newsletter"</span><span class="p">,</span> <span class="s2">"view_publisher"</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="c1"># Editors can view, update and delete articles and newsletters,</span>
+    <span class="c1"># and approve articles.</span>
+    <span class="n">Role</span><span class="o">.</span><span class="n">EDITOR</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s2">"view_article"</span><span class="p">,</span> <span class="s2">"change_article"</span><span class="p">,</span> <span class="s2">"delete_article"</span><span class="p">,</span>
+        <span class="s2">"approve_article"</span><span class="p">,</span>
+        <span class="s2">"view_newsletter"</span><span class="p">,</span> <span class="s2">"change_newsletter"</span><span class="p">,</span> <span class="s2">"delete_newsletter"</span><span class="p">,</span>
+        <span class="s2">"view_publisher"</span><span class="p">,</span>
+    <span class="p">],</span>
+    <span class="c1"># Journalists can create, view, update and delete articles and</span>
+    <span class="c1"># newsletters.</span>
+    <span class="n">Role</span><span class="o">.</span><span class="n">JOURNALIST</span><span class="p">:</span> <span class="p">[</span>
+        <span class="s2">"add_article"</span><span class="p">,</span> <span class="s2">"view_article"</span><span class="p">,</span> <span class="s2">"change_article"</span><span class="p">,</span> <span class="s2">"delete_article"</span><span class="p">,</span>
+        <span class="s2">"add_newsletter"</span><span class="p">,</span> <span class="s2">"view_newsletter"</span><span class="p">,</span> <span class="s2">"change_newsletter"</span><span class="p">,</span>
+        <span class="s2">"delete_newsletter"</span><span class="p">,</span>
+        <span class="s2">"view_publisher"</span><span class="p">,</span>
+    <span class="p">],</span>
+<span class="p">}</span>
+
+
+<div class="viewcode-block" id="create_role_groups">
+<a class="viewcode-back" href="../../news.html#news.roles.create_role_groups">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">create_role_groups</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Create the three role groups and give each its permissions.</span>
+
+<span class="sd">    Safe to run many times: existing groups are updated, not duplicated.</span>
+<span class="sd">    Called automatically after ``migrate`` (see :mod:`news.signals`).</span>
+
+<span class="sd">    :returns: None</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">role</span><span class="p">,</span> <span class="n">codenames</span> <span class="ow">in</span> <span class="n">ROLE_PERMISSIONS</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">group</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">Group</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get_or_create</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">GROUP_FOR_ROLE</span><span class="p">[</span><span class="n">role</span><span class="p">])</span>
+        <span class="n">permissions</span> <span class="o">=</span> <span class="n">Permission</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span>
+            <span class="n">content_type__app_label</span><span class="o">=</span><span class="s2">"news"</span><span class="p">,</span> <span class="n">codename__in</span><span class="o">=</span><span class="n">codenames</span>
+        <span class="p">)</span>
+        <span class="n">group</span><span class="o">.</span><span class="n">permissions</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">permissions</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="assign_role_group">
+<a class="viewcode-back" href="../../news.html#news.roles.assign_role_group">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">assign_role_group</span><span class="p">(</span><span class="n">user</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Put the user in the group that matches their role (and only that).</span>
+
+<span class="sd">    Any other role group the user was in is removed first, so changing a</span>
+<span class="sd">    user's role moves them to the correct group.</span>
+
+<span class="sd">    :param user: The user whose group membership should be updated.</span>
+<span class="sd">    :type user: news.models.User</span>
+<span class="sd">    :returns: None</span>
+<span class="sd">    """</span>
+    <span class="n">role_groups</span> <span class="o">=</span> <span class="n">Group</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">name__in</span><span class="o">=</span><span class="n">GROUP_FOR_ROLE</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">user</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="o">*</span><span class="n">role_groups</span><span class="p">)</span>
+    <span class="n">group</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">Group</span><span class="o">.</span><span class="n">objects</span><span class="o">.</span><span class="n">get_or_create</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">GROUP_FOR_ROLE</span><span class="p">[</span><span class="n">user</span><span class="o">.</span><span class="n">role</span><span class="p">])</span>
+    <span class="n">user</span><span class="o">.</span><span class="n">groups</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">group</span><span class="p">)</span></div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Joshua Botha.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
