@@ -1,4 +1,8 @@
-"""RESTful API views (Django REST Framework)."""
+"""RESTful API views built with Django REST Framework.
+
+All endpoints need token (or session) authentication. What each user can
+do depends on their role; see :mod:`news.permissions`.
+"""
 from django.db.models import Q
 from rest_framework import generics, status, viewsets
 from rest_framework.decorators import action
@@ -22,9 +26,15 @@ from .serializers import (
 
 
 def visible_articles(user):
-    """Articles a user may see: approved ones, plus their own drafts.
+    """Return the articles a user is allowed to see.
 
-    Editors can see everything so they can review submissions.
+    Everyone sees approved articles and their own drafts. Editors see
+    everything so they can review submissions.
+
+    :param user: The logged-in user.
+    :type user: news.models.User
+    :returns: The articles this user may view.
+    :rtype: django.db.models.QuerySet
     """
     articles = Article.objects.select_related("author", "publisher",
                                               "approved_by")
@@ -34,15 +44,18 @@ def visible_articles(user):
 
 
 class ArticleViewSet(viewsets.ModelViewSet):
-    """
-    GET    /api/articles/             approved articles
-    GET    /api/articles/subscribed/  articles from a reader's subscriptions
-    GET    /api/articles/pending/     articles waiting for approval (editors)
-    GET    /api/articles/<id>/        one article
-    POST   /api/articles/             create (journalists)
-    PUT    /api/articles/<id>/        update (editors, or the author)
-    DELETE /api/articles/<id>/        delete (editors, or the author)
-    POST   /api/articles/<id>/approve/ approve (editors)
+    """Endpoints for articles.
+
+    ::
+
+        GET    /api/articles/              approved articles
+        GET    /api/articles/subscribed/   a reader's subscriptions
+        GET    /api/articles/pending/      waiting for approval (editors)
+        GET    /api/articles/<id>/         one article
+        POST   /api/articles/              create (journalists)
+        PUT    /api/articles/<id>/         update (editors, or the author)
+        DELETE /api/articles/<id>/         delete (editors, or the author)
+        POST   /api/articles/<id>/approve/ approve (editors)
     """
 
     serializer_class = ArticleSerializer
@@ -60,7 +73,12 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, permission_classes=[IsReader])
     def subscribed(self, request):
-        """Approved articles from the reader's publishers and journalists."""
+        """Approved articles from the reader's publishers and journalists.
+
+        :param request: The API request from a reader.
+        :returns: JSON list of articles.
+        :rtype: rest_framework.response.Response
+        """
         user = request.user
         articles = Article.objects.filter(approved=True).filter(
             Q(publisher__in=user.subscribed_publishers.all())
@@ -77,6 +95,13 @@ class ArticleViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], permission_classes=[IsEditor])
     def approve(self, request, pk=None):
+        """Approve an article (editors only).
+
+        :param request: The API request from an editor.
+        :param int pk: The article's id.
+        :returns: The approved article, or 400 if it was already approved.
+        :rtype: rest_framework.response.Response
+        """
         article = self.get_object()
         if article.approved:
             return Response(
@@ -119,10 +144,11 @@ class CurrentUserView(generics.RetrieveAPIView):
 
 
 class ApprovedArticleView(APIView):
-    """
-    POST /api/approved/ - log an approved article (sent by the app's own
-                          approval signal with the internal token).
-    GET  /api/approved/ - list the log (editors).
+    """Log of approved articles.
+
+    * ``POST /api/approved/`` stores an approved article. Only the app's
+      own approval signal can do this, using the internal token.
+    * ``GET /api/approved/`` lists the log (editors only).
     """
 
     def get_permissions(self):
