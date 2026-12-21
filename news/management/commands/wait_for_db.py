@@ -9,6 +9,10 @@ from django.db.utils import OperationalError
 class Command(BaseCommand):
     help = "Wait for the database to be ready."
 
+    # Django's system checks need the database, so skip them here;
+    # otherwise this command would crash before it could start waiting.
+    requires_system_checks = []
+
     def handle(self, *args, **options):
         for attempt in range(30):
             try:
